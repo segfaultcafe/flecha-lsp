@@ -1,7 +1,7 @@
 module framing;
 
 @imports
-    :: lib::std::io::buffered;
+    :: lib::std::io::stream;
 
 export error FramingError {
     InvalidHeader,
@@ -14,9 +14,9 @@ export error FramingError {
 }
 
 export structure FramedReader {
-    private buffered::BufferedReader input;
+    private stream::Reader input = none;
 };
 
 export structure FramedWriter {
-    private buffered::BufferedWriter output;
+    private stream::Writer output = none;
 };

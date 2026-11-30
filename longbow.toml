@@ -1,7 +1,8 @@
 [package]
 name = "flecha-lsp"
-version = "0.1.2"
+version = "0.2.0"
 kind = "program"
+flecha = ">=0.4.0, <0.5.0"
 
 [dependencies]
-json = { package = "flecha/json", version = "^0.1.2" }
+json = { package = "flecha/json", version = "^0.2.0" }

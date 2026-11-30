@@ -3,17 +3,14 @@ module framing;
 @imports
     :: lib::std::bytes::buffer
     :: lib::std::text::{ascii, strings}
-    :: lib::std::io::{buffered, stream}
+    :: lib::std::io::stream
     :: lib::std::io::errors as io_errors;
 
-(FramedReader, error) FramedReader::fromReader(stream::Reader source) <-source {
-    input, err := buffered::BufferedReader::withCapacity(source, MAX_HEADER_BYTES);
-    if err != none {
-        return (none, err);
-    }
-
+(FramedReader, error) FramedReader::fromReader(
+    stream::Reader source
+) <-source {
     return (build FramedReader {
-        self.input = input;
+        self.input = source;
     }, none);
 }
 

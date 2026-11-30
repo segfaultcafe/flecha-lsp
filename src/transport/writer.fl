@@ -2,17 +2,13 @@ module framing;
 
 @imports
     :: lib::std::fmt
-    :: lib::std::io::{buffered, stream};
+    :: lib::std::io::stream;
 
-(FramedWriter, error) FramedWriter::fromWriter(stream::Writer writer) <-writer {
-    output, err := 
-        buffered::BufferedWriter::withCapacity(writer, OUTPUT_BUFFER_BYTES);
-    if err != none {
-        return (none, err);
-    }
-
+(FramedWriter, error) FramedWriter::fromWriter(
+    stream::Writer writer
+) <-writer {
     return (build FramedWriter {
-        self.output = output;
+        self.output = writer;
     }, none);
 }
 
@@ -35,5 +31,5 @@ error FramedWriter::writeMessage(&self, []const u8 body) {
 }
 
 error FramedWriter::flush(&self) {
-    return self->output.flush();
+    return none;
 }

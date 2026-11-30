@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.2.0 - 2026-11-30
+
+- Add `flecha-lsp --version`, reporting the standalone server package version
+  without starting the analyzer or entering the LSP transport loop.
+- Add support for Flecha 0.4.0 and consume the self-hosted
+  `flecha/json` 0.2 compatibility line.
+
 ## 0.1.2 - 2026-11-14
 
 - Route diagnostics only to their matching document instead of interpreting

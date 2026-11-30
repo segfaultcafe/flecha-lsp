@@ -3,12 +3,30 @@ module main;
 @imports
     :: root::server::server
     :: lib::std::fmt
-    :: lib::std::io::stdio
+    :: lib::std::io::{stdio, stream}
+    :: lib::std::os::arguments
     :: lib::std::os::environment
     :: lib::std::process::command
     :: lib::std::text::strings;
 
+const stringv VERSION = "0.2.0";
+
 i32 main() {
+    values, captureError := arguments::capture();
+    if captureError != none {
+        fmt::eprintln("flecha-lsp: cannot capture command-line arguments");
+        return 1;
+    }
+    if values.len() == 2 and values[1] == "--version" {
+        fmt::print("flecha-lsp ");
+        fmt::println(VERSION);
+        return 0;
+    }
+    if values.len() != 1 {
+        fmt::eprintln("usage: flecha-lsp [--version]");
+        return 1;
+    }
+
     compiler, compilerPresent, environmentErr :=
         environment::get("FLECHA_COMPILER");
     if environmentErr != none {
@@ -55,14 +73,26 @@ i32 main() {
 
     standardInput := stdio::standard_input();
     standardOutput := stdio::standard_output();
+    standardInputReader := standardInput.reader();
+    standardOutputWriter := standardOutput.writer();
+    compilerOutputReader := stream::Reader::init(
+        [own compilerOutput](destination) => {
+            return compilerOutput.read(destination);
+        }
+    );
+    compilerInputWriter := stream::Writer::init(
+        [own compilerInput](source) => {
+            return compilerInput.write(source);
+        }
+    );
     error serverError = none;
 
     {
         instance, constructionError := server::Server::fromStreams(
-            standardInput.reader(),
-            standardOutput.writer(),
-            compilerOutput.reader(),
-            compilerInput.writer()
+            standardInputReader,
+            standardOutputWriter,
+            compilerOutputReader,
+            compilerInputWriter
         );
 
         if constructionError != none {
@@ -72,16 +102,13 @@ i32 main() {
         }
     }
 
-    error inputCloseError = compilerInput.close();
-    error outputCloseError = compilerOutput.close();
     status, waitErr := child.wait();
 
     if serverError != none {
         fmt::eprintln("flecha-lsp: server failed");
         return 1;
     }
-    if inputCloseError != none or outputCloseError != none or
-        waitErr != none or !status.success() {
+    if waitErr != none or !status.success() {
         fmt::eprintln("flecha-lsp: analyzer failed");
         return 1;
     }

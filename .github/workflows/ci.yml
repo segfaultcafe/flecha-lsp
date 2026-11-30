@@ -34,13 +34,13 @@ jobs:
         run: |
           set -euo pipefail
           root="$PWD/flecha-lsp/.release/toolchain"
-          archive="$root/flecha-0.3.2-Linux-x86_64.tar.gz"
+          archive="$root/flecha-0.4.0-linux-x86_64.tar.gz"
           mkdir -p "$root/extracted"
           curl --fail --location --retry 3 \
-            https://github.com/segfaultcafe/flecha/releases/download/v0.3.2/flecha-0.3.2-Linux-x86_64.tar.gz \
+            https://github.com/segfaultcafe/flecha/releases/download/v0.4.0/flecha-0.4.0-linux-x86_64.tar.gz \
             --output "$archive"
           actual="$(cmake -E sha256sum "$archive" | awk '{print $1}')"
-          test "$actual" = "8a624dcc222931df05a79668d0b9c5eac035737896df502387dabe70620c3e94"
+          test "$actual" = "a05c0d8ea5bdb64d613597e3de1ba65374ab6032f82170ddc9b7f854e589da50"
           (
             cd "$root/extracted"
             cmake -E tar xf "$archive"
@@ -99,3 +99,4 @@ jobs:
           python3 tools/e2e.py
           --server "$FLECHA_LSP"
           --compiler "$FLECHA_COMPILER"
+          --expected-version "$(sed -n 's/^version = "\([^"]*\)"/\1/p' longbow.toml)"

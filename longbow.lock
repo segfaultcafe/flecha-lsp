@@ -9,9 +9,9 @@
         "kind": "registry",
         "location": "https://registry.flecha-lang.org/v1"
       },
-      "version": "0.1.2",
-      "checksum": "sha256:c840827ea6cae9157668b550a6a0151df57e08fd6301fd4d444570087e5e9878",
-      "flecha": ">=0.3.0, <0.4.0",
+      "version": "0.2.0",
+      "checksum": "sha256:d72ee4bd16c588045835d8e776b8a63303f2ec626961364a5e0ed1964e9939f6",
+      "flecha": ">=0.4.0, <0.5.0",
       "dependencies": {
         "std": "toolchain-std"
       }
@@ -23,7 +23,8 @@
         "kind": "workspace",
         "path": "."
       },
-      "version": "0.1.2",
+      "version": "0.2.0",
+      "flecha": ">=0.4.0, <0.5.0",
       "dependencies": {
         "json": "registry-1",
         "std": "toolchain-std"

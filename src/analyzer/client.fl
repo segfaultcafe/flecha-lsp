@@ -10,11 +10,10 @@ module analyzer;
     stream::Writer output
 ) <-(input, output) {
     reader, readerErr := framing::FramedReader::fromReader(input);
+    writer, writerErr := framing::FramedWriter::fromWriter(output);
     if readerErr != none {
         return (none, readerErr);
     }
-
-    writer, writerErr := framing::FramedWriter::fromWriter(output);
     if writerErr != none {
         return (none, writerErr);
     }

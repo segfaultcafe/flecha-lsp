@@ -43,12 +43,32 @@ def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--server", required=True, type=Path)
     parser.add_argument("--compiler", required=True, type=Path)
+    parser.add_argument("--expected-version", required=True)
     arguments = parser.parse_args()
 
     server = arguments.server.resolve()
     compiler = arguments.compiler.resolve()
     if not server.is_file() or not compiler.is_file():
         raise SystemExit("server and compiler must name existing executables")
+
+    version = subprocess.run(
+        [str(server), "--version"],
+        stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE,
+        timeout=10,
+        check=False,
+    )
+    expected_version = f"flecha-lsp {arguments.expected_version}\n".encode()
+    if version.returncode != 0:
+        raise AssertionError(
+            "flecha-lsp --version failed with exit code "
+            f"{version.returncode}: {version.stderr.decode(errors='replace')}"
+        )
+    if version.stdout != expected_version or version.stderr:
+        raise AssertionError(
+            "flecha-lsp --version returned unexpected output: "
+            f"stdout={version.stdout!r}, stderr={version.stderr!r}"
+        )
 
     with tempfile.TemporaryDirectory(prefix="flecha-lsp-e2e-") as directory:
         workspace = Path(directory).resolve()
@@ -134,7 +154,7 @@ def main() -> int:
     if shutdown is None or shutdown.get("result", object()) is not None:
         raise AssertionError("shutdown did not return a null result")
 
-    print("flecha-lsp end-to-end analyzer bridge: pass")
+    print("flecha-lsp CLI and end-to-end analyzer bridge: pass")
     return 0
 
 
